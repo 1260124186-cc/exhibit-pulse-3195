@@ -1,0 +1,3 @@
+package service
+import("testing";"time";"example.com/exhibit-pulse/internal/clock";"example.com/exhibit-pulse/internal/id";"example.com/exhibit-pulse/internal/store")
+func TestSuspendingGalleryRefreshesRecommendations(t *testing.T){repository:=store.NewMemory();if err:=store.LoadDemo(repository,time.Date(2026,8,24,9,0,0,0,time.UTC));err!=nil{t.Fatal(err)};app:=New(repository,id.NewGenerator(),clock.System{});if _,err:=app.RecommendForGallery("gallery-courtyard");err!=nil{t.Fatal(err)};if _,err:=app.SuspendGallery("gallery-courtyard");err!=nil{t.Fatal(err)};items,err:=app.RecommendForGallery("gallery-courtyard");if err!=nil{t.Fatal(err)};for _,item:=range items{if item.Suitable{t.Fatalf("%s remained suitable",item.ExhibitID)}}}
