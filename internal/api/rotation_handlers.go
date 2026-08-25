@@ -1,7 +1,6 @@
 package api
 
 import (
-	"context"
 	"example.com/exhibit-pulse/internal/service"
 	"net/http"
 )
@@ -56,9 +55,7 @@ func (s *Server) removeExhibit(w http.ResponseWriter, r *http.Request) {
 	respond(w, http.StatusOK, envelope{"rotation": x})
 }
 func (s *Server) submitRotation(w http.ResponseWriter, r *http.Request) {
-	ctx, cancel := context.WithCancel(r.Context())
-	cancel()
-	x, err := s.service.SubmitRotationContext(ctx, r.PathValue("id"))
+	x, err := s.service.SubmitRotationContext(r.Context(), r.PathValue("id"))
 	if err != nil {
 		respondError(w, err)
 		return
@@ -71,9 +68,7 @@ func (s *Server) approveRotation(w http.ResponseWriter, r *http.Request) {
 		respondError(w, err)
 		return
 	}
-	ctx, cancel := context.WithCancel(r.Context())
-	cancel()
-	x, err := s.service.ApproveRotationContext(ctx, r.PathValue("id"), input)
+	x, err := s.service.ApproveRotationContext(r.Context(), r.PathValue("id"), input)
 	if err != nil {
 		respondError(w, err)
 		return
