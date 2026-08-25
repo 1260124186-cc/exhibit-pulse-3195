@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "name": "exhibit-pulse",
+  "summary": "面向博物馆展陈团队的展品状态、展厅条件与轮换计划协调服务",
+  "delivery_intro": "基于 Go 实现的博物馆展陈协调服务，管理展品状态、展厅环境和轮换计划发布。",
+  "user_roles": [
+    "策展人",
+    "保存专员",
+    "现场负责人"
+  ],
+  "entities": [
+    "展品",
+    "展厅",
+    "轮换计划",
+    "复核记录",
+    "安装事件"
+  ],
+  "workflows": [
+    {
+      "id": "catalog-exhibit",
+      "name": "登记展品与展厅",
+      "actor": "策展人",
+      "entry": "POST /api/exhibits",
+      "steps": [
+        "提交展品目录信息",
+        "读取展厅条件并校验保存级别"
+      ],
+      "success": "返回可编排的展品快照",
+      "failure": "标题或保存级别无效时返回校验错误",
+      "verification": "读取展品列表"
+    },
+    {
+      "id": "draft-rotation",
+      "name": "编排展陈轮换计划",
+      "actor": "策展人",
+      "entry": "POST /api/rotations",
+      "steps": [
+        "创建指定展厅的草稿窗口",
+        "将合适的展品加入计划"
+      ],
+      "success": "返回含展品清单的草稿计划",
+      "failure": "展品状态或展厅条件不符时拒绝加入",
+      "verification": "读取轮换计划列表"
+    },
+    {
+      "id": "publish-rotation",
+      "name": "复核并发布计划",
+      "actor": "保存专员",
+      "entry": "POST /api/rotations/{id}/approve",
+      "steps": [
+        "确认计划包含展品",
+        "记录复核结论并发布"
+      ],
+      "success": "计划进入已发布状态",
+      "failure": "草稿为空或状态不匹配时拒绝",
+      "verification": "读取演示计划详情"
+    },
+    {
+      "id": "confirm-installation",
+      "name": "确认现场安装",
+      "actor": "现场负责人",
+      "entry": "POST /api/rotations/{id}/installations",
+      "steps": [
+        "确认计划已发布",
+        "为目标展品写入安装事件"
+      ],
+      "success": "展品进入展出状态并更新计划进度",
+      "failure": "计划未发布或展品不在计划中时拒绝",
+      "verification": "读取计划时间线"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "workflow_ids": [
+        "catalog-exhibit",
+        "draft-rotation",
+        "publish-rotation",
+        "confirm-installation"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "catalog-exhibit",
+        "draft-rotation",
+        "publish-rotation",
+        "confirm-installation"
+      ]
+    },
+    {
+      "package": "internal/service",
+      "workflow_ids": [
+        "catalog-exhibit",
+        "draft-rotation",
+        "publish-rotation",
+        "confirm-installation"
+      ]
+    },
+    {
+      "package": "internal/api",
+      "workflow_ids": [
+        "catalog-exhibit",
+        "draft-rotation",
+        "publish-rotation",
+        "confirm-installation"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "kind": "http",
+      "path": "/api/exhibits",
+      "workflow_ids": [
+        "catalog-exhibit"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "/api/rotations",
+      "workflow_ids": [
+        "draft-rotation"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "/api/rotations/{id}/approve",
+      "workflow_ids": [
+        "publish-rotation"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "/api/rotations/{id}/installations",
+      "workflow_ids": [
+        "confirm-installation"
+      ]
+    }
+  ],
+  "project_type": "博物馆展陈协调 API 服务"
+}
