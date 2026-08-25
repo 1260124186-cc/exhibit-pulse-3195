@@ -47,7 +47,7 @@ func (s *Service) RescheduleRotation(id string, input RescheduleInput) (domain.R
 	if err = s.repository.UpdateRotation(rotation); err != nil {
 		return domain.Rotation{}, err
 	}
-	if err = s.record(rotation.ID, domain.EventRotationCreated, "已更新轮换计划时间窗口"); err != nil {
+	if err = s.repository.AppendEvent(domain.NewEvent(s.ids.Next("event"), rotation.ID, domain.EventRotationRescheduled, "已更新轮换计划时间窗口", s.clock.Now())); err != nil {
 		return domain.Rotation{}, fmt.Errorf("reschedule persisted but audit dispatch failed: %w", err)
 	}
 	return rotation, nil

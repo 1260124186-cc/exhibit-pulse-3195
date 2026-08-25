@@ -12,6 +12,7 @@ const (
 	EventGalleryRegistered     EventKind = "gallery_registered"
 	EventRotationCreated       EventKind = "rotation_created"
 	EventExhibitAdded          EventKind = "exhibit_added"
+	EventRotationRescheduled   EventKind = "rotation_rescheduled"
 	EventRotationSubmitted     EventKind = "rotation_submitted"
 	EventRotationApproved      EventKind = "rotation_approved"
 	EventRotationPublished     EventKind = "rotation_published"
