@@ -4,12 +4,14 @@ import (
 	"example.com/exhibit-pulse/internal/clock"
 	"example.com/exhibit-pulse/internal/id"
 	"example.com/exhibit-pulse/internal/store"
+	"sync"
 )
 
 type Service struct {
 	repository     store.Repository
 	ids            *id.Generator
 	clock          clock.Clock
+	dashboardMu    sync.RWMutex
 	dashboardCache map[string]Dashboard
 }
 
@@ -18,9 +20,13 @@ func New(repository store.Repository, generator *id.Generator, currentClock cloc
 }
 
 func (s *Service) invalidateDashboard() {
+	s.dashboardMu.Lock()
+	defer s.dashboardMu.Unlock()
 	delete(s.dashboardCache, "global")
 }
 
 func (s *Service) noteDashboardPublication() {
+	s.dashboardMu.Lock()
+	defer s.dashboardMu.Unlock()
 	s.dashboardCache["publication"] = Dashboard{}
 }
