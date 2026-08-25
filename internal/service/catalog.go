@@ -38,6 +38,7 @@ func (s *Service) RegisterExhibit(input RegisterExhibitInput) (domain.Exhibit, e
 	if err = s.record("", domain.EventExhibitRegistered, fmt.Sprintf("已登记展品 %s", exhibit.Title)); err != nil {
 		return domain.Exhibit{}, err
 	}
+	s.invalidateExhibitCaches()
 	return exhibit, nil
 }
 
@@ -55,6 +56,7 @@ func (s *Service) MarkExhibitReady(id string) (domain.Exhibit, error) {
 	if err = s.record("", domain.EventExhibitRegistered, fmt.Sprintf("展品 %s 已可展出", exhibit.Title)); err != nil {
 		return domain.Exhibit{}, err
 	}
+	s.invalidateExhibitCaches()
 	return exhibit, nil
 }
 

@@ -35,10 +35,23 @@ func (s *Service) ConfirmInstallation(rotationID string, input InstallationInput
 	if err = s.repository.UpdateExhibit(exhibit); err != nil {
 		return domain.Rotation{}, err
 	}
+	s.invalidateExhibitCaches()
 	if err = s.record(rotation.ID, domain.EventInstallationConfirmed, fmt.Sprintf("%s 已确认安装展品 %s", strings.TrimSpace(input.Installer), exhibit.Title)); err != nil {
 		return domain.Rotation{}, err
 	}
 	return rotation, nil
 }
-func (s *Service) RestExhibit(id string)(domain.Exhibit,error){x,e:=s.repository.GetExhibit(strings.TrimSpace(id));if e!=nil{return domain.Exhibit{},e};if e=x.Rest(s.clock.Now());e!=nil{return domain.Exhibit{},e};if e=s.repository.UpdateExhibit(x);e!=nil{return domain.Exhibit{},e};return x,nil}
-
+func (s *Service) RestExhibit(id string) (domain.Exhibit, error) {
+	x, e := s.repository.GetExhibit(strings.TrimSpace(id))
+	if e != nil {
+		return domain.Exhibit{}, e
+	}
+	if e = x.Rest(s.clock.Now()); e != nil {
+		return domain.Exhibit{}, e
+	}
+	if e = s.repository.UpdateExhibit(x); e != nil {
+		return domain.Exhibit{}, e
+	}
+	s.invalidateExhibitCaches()
+	return x, nil
+}
