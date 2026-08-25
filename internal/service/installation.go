@@ -35,6 +35,9 @@ func (s *Service) ConfirmInstallation(rotationID string, input InstallationInput
 	if err = s.repository.UpdateExhibit(exhibit); err != nil {
 		return domain.Rotation{}, err
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, rotation.GalleryID)
+	s.overviewMu.Unlock()
 	if _, err = s.record(rotation.ID, domain.EventInstallationConfirmed, fmt.Sprintf("%s 已确认安装展品 %s", strings.TrimSpace(input.Installer), exhibit.Title)); err != nil {
 		return domain.Rotation{}, err
 	}

@@ -34,6 +34,9 @@ func (s *Service) CreateRotation(input CreateRotationInput) (domain.Rotation, er
 	if err = s.repository.CreateRotation(rotation); err != nil {
 		return domain.Rotation{}, err
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, gallery.ID)
+	s.overviewMu.Unlock()
 	if _, err = s.record(rotation.ID, domain.EventRotationCreated, fmt.Sprintf("已创建轮换计划 %s", rotation.Name)); err != nil {
 		return domain.Rotation{}, err
 	}
@@ -68,6 +71,9 @@ func (s *Service) AddExhibit(rotationID, exhibitID string) (domain.Rotation, err
 	if err = s.repository.UpdateRotation(rotation); err != nil {
 		return domain.Rotation{}, err
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, gallery.ID)
+	s.overviewMu.Unlock()
 	if _, err = s.record(rotation.ID, domain.EventExhibitAdded, fmt.Sprintf("已将展品 %s 加入计划", exhibit.Title)); err != nil {
 		return domain.Rotation{}, err
 	}
@@ -85,6 +91,9 @@ func (s *Service) RemoveExhibit(rotationID, exhibitID string) (domain.Rotation, 
 	if err = s.repository.UpdateRotation(rotation); err != nil {
 		return domain.Rotation{}, err
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, rotation.GalleryID)
+	s.overviewMu.Unlock()
 	if _, err = s.record(rotation.ID, domain.EventExhibitAdded, "已从计划移除展品"); err != nil {
 		return domain.Rotation{}, err
 	}
@@ -101,6 +110,9 @@ func (s *Service) SubmitRotation(id string) (domain.Rotation, error) {
 	if e = s.repository.UpdateRotation(x); e != nil {
 		return domain.Rotation{}, e
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, x.GalleryID)
+	s.overviewMu.Unlock()
 	if _, e = s.record(x.ID, domain.EventRotationSubmitted, "计划已提交保存专员复核"); e != nil {
 		return domain.Rotation{}, e
 	}
