@@ -57,7 +57,16 @@ func (s *Service) CancelRotation(id string) (domain.Rotation, error) {
 	if e = s.repository.UpdateRotation(x); e != nil {
 		return domain.Rotation{}, e
 	}
+	s.invalidateRotationCaches(x)
 	return x, nil
+}
+
+// invalidateRotationCaches drops stale cached views for a rotation that just
+// changed state, so subsequent search reads and gallery overview reads reflect
+// the latest persisted status instead of a pre-change snapshot.
+func (s *Service) invalidateRotationCaches(rotation domain.Rotation) {
+	s.rotationSearchCache = make(map[string][]domain.Rotation)
+	delete(s.galleryOverviewCache, rotation.GalleryID)
 }
 
 func (s *Service) verifyRotationReadiness(rotation domain.Rotation) error {
