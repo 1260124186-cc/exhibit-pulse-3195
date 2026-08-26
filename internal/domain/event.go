@@ -1,0 +1,32 @@
+package domain
+
+import "time"
+
+type EventKind string
+
+const (
+	EventExhibitRegistered     EventKind = "exhibit_registered"
+	EventGalleryRegistered     EventKind = "gallery_registered"
+	EventRotationCreated       EventKind = "rotation_created"
+	EventExhibitAdded          EventKind = "exhibit_added"
+	EventRotationSubmitted     EventKind = "rotation_submitted"
+	EventRotationApproved      EventKind = "rotation_approved"
+	EventRotationPublished     EventKind = "rotation_published"
+	EventInstallationConfirmed EventKind = "installation_confirmed"
+)
+
+type Event struct {
+	ID         string    `json:"id"`
+	RotationID string    `json:"rotation_id,omitempty"`
+	Kind       EventKind `json:"kind"`
+	Message    string    `json:"message"`
+	At         time.Time `json:"at"`
+}
+
+func NewEvent(id, rotationID string, kind EventKind, message string, at time.Time) Event {
+	return Event{ID: id, RotationID: rotationID, Kind: kind, Message: message, At: at.UTC()}
+}
+
+func (kind EventKind) IsTransitionEvent() bool {
+	return kind == EventRotationSubmitted || kind == EventRotationApproved || kind == EventRotationPublished || kind == EventInstallationConfirmed
+}
