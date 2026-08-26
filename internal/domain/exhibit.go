@@ -89,7 +89,7 @@ func (e Exhibit) SuitableFor(profile ClimateProfile) bool {
 	case CareStandard:
 		return profile == ClimateOpen || profile == ClimateStable || profile == ClimateControlled
 	case CareSensitive:
-		return profile == ClimateOpen || profile == ClimateStable || profile == ClimateControlled
+		return profile == ClimateStable || profile == ClimateControlled
 	case CareControlled:
 		return profile == ClimateControlled
 	default:

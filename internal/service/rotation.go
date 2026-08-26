@@ -53,6 +53,9 @@ func (s *Service) AddExhibit(rotationID, exhibitID string) (domain.Rotation, err
 	if err != nil {
 		return domain.Rotation{}, err
 	}
+	if !gallery.Active {
+		return domain.Rotation{}, fmt.Errorf("%w: gallery %s is unavailable", domain.ErrConflict, gallery.ID)
+	}
 	if exhibit.Status != domain.ExhibitReady {
 		return domain.Rotation{}, fmt.Errorf("%w: exhibit %s is not ready", domain.ErrConflict, exhibit.ID)
 	}

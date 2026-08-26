@@ -38,6 +38,9 @@ func (s *Service) verifyRotationReadiness(rotation domain.Rotation) error {
 	if err != nil {
 		return err
 	}
+	if !gallery.Active {
+		return fmt.Errorf("%w: gallery %s is unavailable", domain.ErrConflict, gallery.ID)
+	}
 	for _, exhibitID := range rotation.ExhibitIDs {
 		exhibit, getErr := s.repository.GetExhibit(exhibitID)
 		if getErr != nil {

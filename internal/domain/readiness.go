@@ -12,6 +12,10 @@ type Readiness struct {
 
 func EvaluateReadiness(rotation Rotation, gallery Gallery, exhibits []Exhibit) Readiness {
 	result := Readiness{Ready: true, Reasons: []string{}, ExhibitCount: len(rotation.ExhibitIDs), Capacity: gallery.Capacity}
+	if !gallery.Active {
+		result.Ready = false
+		result.Reasons = append(result.Reasons, "展厅 "+gallery.ID+" 暂停开放")
+	}
 	window, err := NewWindow(rotation.StartsOn, rotation.EndsOn)
 	if err != nil {
 		result.Ready = false
