@@ -13,6 +13,7 @@ const (
 	EventRotationApproved      EventKind = "rotation_approved"
 	EventRotationPublished     EventKind = "rotation_published"
 	EventInstallationConfirmed EventKind = "installation_confirmed"
+	EventRotationCancelled     EventKind = "rotation_cancelled"
 )
 
 type Event struct {

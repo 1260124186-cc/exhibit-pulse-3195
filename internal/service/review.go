@@ -31,7 +31,7 @@ func (s *Service) ApproveRotation(rotationID string, input ReviewInput) (domain.
 }
 func (s *Service) PublishRotation(id string)(domain.Rotation,error){x,e:=s.repository.GetRotation(strings.TrimSpace(id));if e!=nil{return domain.Rotation{},e};if e=x.Publish(s.clock.Now());e!=nil{return domain.Rotation{},e};if e=s.repository.UpdateRotation(x);e!=nil{return domain.Rotation{},e};if e=s.record(x.ID,domain.EventRotationPublished,"轮换计划已发布给现场团队");e!=nil{return domain.Rotation{},e};return x,nil}
 
-func (s *Service) CancelRotation(id string)(domain.Rotation,error){x,e:=s.repository.GetRotation(strings.TrimSpace(id));if e!=nil{return domain.Rotation{},e};if e=x.Cancel(s.clock.Now());e!=nil{return domain.Rotation{},e};if e=s.repository.UpdateRotation(x);e!=nil{return domain.Rotation{},e};return x,nil}
+func (s *Service) CancelRotation(id string)(domain.Rotation,error){x,e:=s.repository.GetRotation(strings.TrimSpace(id));if e!=nil{return domain.Rotation{},e};if e=x.Cancel(s.clock.Now());e!=nil{return domain.Rotation{},e};if e=s.repository.UpdateRotation(x);e!=nil{return domain.Rotation{},e};s.releaseRotation(x);if e=s.record(x.ID,domain.EventRotationCancelled,"轮换计划已取消，释放展期与展品预约");e!=nil{return domain.Rotation{},e};return x,nil}
 
 func (s *Service) verifyRotationReadiness(rotation domain.Rotation) error {
 	gallery, err := s.repository.GetGallery(rotation.GalleryID)
