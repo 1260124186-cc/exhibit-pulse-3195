@@ -24,6 +24,9 @@ func (s *Service) ApproveRotation(rotationID string, input ReviewInput) (domain.
 	if err = s.repository.UpdateRotation(rotation); err != nil {
 		return domain.Rotation{}, err
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, rotation.GalleryID)
+	s.overviewMu.Unlock()
 	if _, err = s.record(rotation.ID, domain.EventRotationApproved, "保存专员已复核轮换计划"); err != nil {
 		return domain.Rotation{}, err
 	}
@@ -40,6 +43,9 @@ func (s *Service) PublishRotation(id string) (domain.Rotation, error) {
 	if e = s.repository.UpdateRotation(x); e != nil {
 		return domain.Rotation{}, e
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, x.GalleryID)
+	s.overviewMu.Unlock()
 	if _, e = s.record(x.ID, domain.EventRotationPublished, "轮换计划已发布给现场团队"); e != nil {
 		return domain.Rotation{}, e
 	}
@@ -57,6 +63,9 @@ func (s *Service) CancelRotation(id string) (domain.Rotation, error) {
 	if e = s.repository.UpdateRotation(x); e != nil {
 		return domain.Rotation{}, e
 	}
+	s.overviewMu.Lock()
+	delete(s.overviewCache, x.GalleryID)
+	s.overviewMu.Unlock()
 	return x, nil
 }
 
