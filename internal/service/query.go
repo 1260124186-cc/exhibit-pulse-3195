@@ -45,9 +45,12 @@ func (s *Service) Timeline(id string) ([]domain.Event, error) {
 
 // Dashboard caches an immutable-looking read model between requests.
 func (s *Service) Dashboard() Dashboard {
+	s.dashboardMu.RLock()
 	if cached, ok := s.dashboardCache["global"]; ok {
+		s.dashboardMu.RUnlock()
 		return cached
 	}
+	s.dashboardMu.RUnlock()
 	snapshot := s.repository.Snapshot()
 	result := Dashboard{Exhibits: snapshot.ExhibitCount(), Galleries: snapshot.GalleryCount(), Rotations: snapshot.RotationCount()}
 	for _, rotation := range snapshot.Rotations {
@@ -56,6 +59,8 @@ func (s *Service) Dashboard() Dashboard {
 		}
 		result.Installed += len(rotation.InstalledExhibitIDs)
 	}
+	s.dashboardMu.Lock()
 	s.dashboardCache["global"] = result
+	s.dashboardMu.Unlock()
 	return result
 }
